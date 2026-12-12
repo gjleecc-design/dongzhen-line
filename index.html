@@ -13,15 +13,40 @@
   }
   img { width: 200px; height: 200px; border-radius: 28px; margin-bottom: 24px; }
   h1 { font-size: 28px; margin: 0 0 40px; letter-spacing: 2px; }
-  a {
-    display: block; width: 100%; max-width: 320px; padding: 16px; border-radius: 14px;
-    background: #047a38; color: #fff; font-size: 18px; font-weight: 700; text-decoration: none;
+  a, button {
+    display: block; width: 100%; max-width: 320px; box-sizing: border-box; padding: 16px; border-radius: 14px;
+    font-family: inherit; font-size: 18px; font-weight: 700; text-decoration: none;
   }
+  a { background: #047a38; color: #fff; }
+  button { margin-top: 14px; background: none; color: #f6f1e4; border: 1px solid #8f88ad; }
 </style>
 </head>
 <body>
   <img src="logo.jpg" alt="洞眞道院 logo">
   <h1>洞眞道院·雲銘道人</h1>
   <a href="https://line.me/R/ti/p/%40yunming">加 LINE 好友</a>
+  <button type="button" id="cal">一年後提醒我更新符咒</button>
+  <script>
+    // 產生「今天 + 1 年」的整天行程，提醒設在 7 天前的早上 9 點
+    function makeIcs(now) {
+      const ymd = d => d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+      const start = new Date(now.getFullYear() + 1, now.getMonth(), now.getDate());
+      const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1);
+      return [
+        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//dongzhen//line//ZH', 'BEGIN:VEVENT',
+        'UID:' + now.getTime() + '@dongzhen-line',
+        'DTSTAMP:' + now.toISOString().replace(/[-:]|\.\d{3}/g, ''),
+        'DTSTART;VALUE=DATE:' + ymd(start),
+        'DTEND;VALUE=DATE:' + ymd(end),
+        'SUMMARY:找雲銘更新符咒',
+        'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:找雲銘更新符咒', 'TRIGGER:-P6DT15H', 'END:VALARM',
+        'END:VEVENT', 'END:VCALENDAR'
+      ].join('\r\n');
+    }
+    document.getElementById('cal').onclick = () => {
+      const blob = new Blob([makeIcs(new Date())], { type: 'text/calendar;charset=utf-8' });
+      location.href = URL.createObjectURL(blob);
+    };
+  </script>
 </body>
 </html>
